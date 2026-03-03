@@ -33,10 +33,10 @@ export function parseArgs(args?: string[]): Config {
     .name('human-in-the-loop-slack')
     .description('Human-in-the-Loop Slack MCP Server - Enables AI assistants to request information from humans via Slack')
     .version('0.1.0')
-    .requiredOption('--slack-bot-token <token>', 'Slack bot token (xoxb-...)')
-    .requiredOption('--slack-app-token <token>', 'Slack app token for Socket Mode (xapp-...)')
-    .requiredOption('--slack-channel-id <id>', 'Slack channel ID (C...)')
-    .requiredOption('--slack-user-id <id>', 'Slack user ID (U...)')
+    .option('--slack-bot-token <token>', 'Slack bot token (xoxb-...)', '')
+    .option('--slack-app-token <token>', 'Slack app token for Socket Mode (xapp-...)', '')
+    .option('--slack-channel-id <id>', 'Slack channel ID (C...)', '')
+    .option('--slack-user-id <id>', 'Slack user ID (U...)', '')
     .option('--log-level <level>', 'Log level (DEBUG, INFO, WARN, ERROR)', 'INFO')
     .exitOverride()
     .parse(args, { from: 'user' });
@@ -107,6 +107,19 @@ async function main() {
     switch (name) {
       case 'ask_on_slack': {
         const { question } = args as { question: string };
+        
+        // Check if config is provided
+        if (!currentConfig.slackBotToken || !currentConfig.slackAppToken || 
+            !currentConfig.slackChannelId || !currentConfig.slackUserId) {
+          return {
+            content: [
+              {
+                type: 'text',
+                text: 'Error: Slack configuration is required. Please provide --slack-bot-token, --slack-app-token, --slack-channel-id, and --slack-user-id parameters.',
+              },
+            ],
+          };
+        }
         
         // Version check to ensure new code is running
         const currentTime = Math.floor(Date.now() / 1000);
